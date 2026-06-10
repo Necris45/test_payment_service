@@ -1,0 +1,132 @@
+{
+  "vhosts": [
+    {
+      "name": "/"
+    }
+  ],
+  "users": [
+    {
+      "name": "payments",
+      "password": "payments",
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "tags": "administrator"
+    }
+  ],
+  "permissions": [
+    {
+      "user": "payments",
+      "vhost": "/",
+      "configure": ".*",
+      "write": ".*",
+      "read": ".*"
+    }
+  ],
+  "exchanges": [
+    {
+      "name": "payments.exchange",
+      "vhost": "/",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "payments.retry.exchange",
+      "vhost": "/",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "payments.dlx",
+      "vhost": "/",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    },
+    {
+      "name": "outbox.dlx",
+      "vhost": "/",
+      "type": "direct",
+      "durable": true,
+      "auto_delete": false,
+      "internal": false,
+      "arguments": {}
+    }
+  ],
+  "queues": [
+    {
+      "name": "payments.new",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "payments.dlx",
+        "x-dead-letter-routing-key": "payments.dlq"
+      }
+    },
+    {
+      "name": "payments.retry",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {
+        "x-dead-letter-exchange": "payments.exchange",
+        "x-dead-letter-routing-key": "payments.new"
+      }
+    },
+    {
+      "name": "payments.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    },
+    {
+      "name": "outbox.dlq",
+      "vhost": "/",
+      "durable": true,
+      "auto_delete": false,
+      "arguments": {}
+    }
+  ],
+  "bindings": [
+    {
+      "vhost": "/",
+      "source": "payments.exchange",
+      "destination": "payments.new",
+      "destination_type": "queue",
+      "routing_key": "payments.new",
+      "arguments": {}
+    },
+    {
+      "vhost": "/",
+      "source": "payments.retry.exchange",
+      "destination": "payments.retry",
+      "destination_type": "queue",
+      "routing_key": "payments.retry",
+      "arguments": {}
+    },
+    {
+      "vhost": "/",
+      "source": "payments.dlx",
+      "destination": "payments.dlq",
+      "destination_type": "queue",
+      "routing_key": "payments.dlq",
+      "arguments": {}
+    },
+    {
+      "vhost": "/",
+      "source": "outbox.dlx",
+      "destination": "outbox.dlq",
+      "destination_type": "queue",
+      "routing_key": "outbox.dlq",
+      "arguments": {}
+    }
+  ]
+}
